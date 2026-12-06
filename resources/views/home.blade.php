@@ -392,6 +392,7 @@
                 @foreach ($themes as $theme)
                     @php
                         $modalPayload = json_encode([
+                            'slug' => $theme['slug'],
                             'name' => $theme['name'],
                             'tier' => $theme['tier'],
                             'tierLabel' => $theme['tier_label'],
@@ -400,6 +401,8 @@
                             'version' => $theme['version'],
                             'support' => $theme['aethercp_support'],
                             'image' => asset($theme['image']),
+                            'url' => route('themes.show', $theme['slug']),
+                            'downloadUrl' => route('themes.download', $theme['slug']),
                             'description' => $theme['description'],
                             'highlights' => $theme['highlights'],
                         ], JSON_HEX_APOS | JSON_HEX_QUOT);
@@ -460,14 +463,12 @@
                                 >
                                     Preview
                                 </button>
-                                <button
-                                    type="button"
-                                    data-open-theme="{{ $modalPayload }}"
-                                    data-theme-action-trigger
-                                    class="flex-1 cursor-pointer rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition {{ $theme['tier'] === 'premium' ? 'bg-gradient-to-r from-violet-600 to-blue-600 hover:brightness-110' : 'bg-blue-600/90 hover:bg-blue-500' }}"
+                                <a
+                                    href="{{ route('themes.show', $theme['slug']) }}"
+                                    class="flex-1 rounded-xl px-4 py-2.5 text-center text-sm font-semibold text-white transition {{ $theme['tier'] === 'premium' ? 'bg-gradient-to-r from-violet-600 to-blue-600 hover:brightness-110' : 'bg-blue-600/90 hover:bg-blue-500' }}"
                                 >
                                     {{ $theme['tier'] === 'premium' ? 'Purchase Theme' : 'Download Free' }}
-                                </button>
+                                </a>
                             </div>
                         </div>
                     </article>

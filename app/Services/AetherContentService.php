@@ -105,12 +105,16 @@ class AetherContentService
             'name' => $theme->name,
             'tier' => $theme->tier,
             'tier_label' => $theme->tier === 'premium' ? 'Premium' : 'Free',
-            'price' => $theme->price_label,
+            'price' => $theme->formattedPrice(),
+            'price_cents' => $theme->price_cents,
+            'currency' => $theme->currency,
             'category' => $theme->category,
             'version' => $theme->version,
             'aethercp_support' => $theme->aethercp_support,
             'image' => $theme->image_path,
             'description' => $theme->description,
+            'install_instructions' => $theme->install_instructions,
+            'update_notes' => $theme->update_notes,
             'highlights' => $theme->highlights ?? [],
         ])->all();
     }

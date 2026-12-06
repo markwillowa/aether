@@ -34,6 +34,7 @@
                         ['route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'label' => 'Overview'],
                         ['route' => 'admin.content.edit', 'active' => 'admin.content.*', 'label' => 'Site Content'],
                         ['route' => 'admin.themes.index', 'active' => 'admin.themes.*', 'label' => 'Themes'],
+                        ['route' => 'admin.orders.index', 'active' => 'admin.orders.*', 'label' => 'Orders & PayPal'],
                         ['route' => 'admin.features.index', 'active' => 'admin.features.*', 'label' => 'Features'],
                         ['route' => 'admin.account.edit', 'active' => 'admin.account.*', 'label' => 'Admin Account'],
                     ];

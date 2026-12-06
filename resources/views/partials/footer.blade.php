@@ -32,9 +32,10 @@
             <div class="md:col-span-2">
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Platform</h3>
                 <ul class="mt-4 space-y-2.5 text-sm text-slate-400">
-                    <li><a href="#about" class="transition hover:text-white">About</a></li>
-                    <li><a href="#aethercp" class="transition hover:text-white">AetherCP</a></li>
-                    <li><a href="#themes" class="transition hover:text-white">Theme Marketplace</a></li>
+                    <li><a href="{{ route('home') }}#about" class="transition hover:text-white">About</a></li>
+                    <li><a href="{{ route('home') }}#aethercp" class="transition hover:text-white">AetherCP</a></li>
+                    <li><a href="{{ route('themes.index') }}" class="transition hover:text-white">Theme Marketplace</a></li>
+                    <li><a href="{{ route('customer.dashboard') }}" class="transition hover:text-white">Customer Portal</a></li>
                     <li><a href="{{ route('admin.login') }}" class="transition hover:text-white">Admin Panel</a></li>
                 </ul>
             </div>

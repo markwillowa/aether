@@ -154,18 +154,15 @@ function initThemePreviewModal() {
 
         if (actionBtn) {
             actionBtn.textContent = data.tier === 'premium'
-                ? `Purchase Theme (${data.price})`
+                ? `View & Purchase (${data.price})`
                 : 'Download Free Theme';
-            actionBtn.dataset.tier = data.tier;
-            actionBtn.dataset.name = data.name;
+            actionBtn.href = data.tier === 'premium'
+                ? (data.url || '#')
+                : (data.downloadUrl || data.url || '#');
         }
 
         if (noticeEl) {
-            if (triggerAction) {
-                showActionNotice(noticeEl, data.tier, data.name);
-            } else {
-                noticeEl.classList.add('hidden');
-            }
+            noticeEl.classList.add('hidden');
         }
 
         modal.classList.remove('hidden');
@@ -175,16 +172,9 @@ function initThemePreviewModal() {
     document.querySelectorAll('[data-open-theme]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const payload = JSON.parse(btn.getAttribute('data-open-theme'));
-            const isAction = btn.hasAttribute('data-theme-action-trigger');
-            openThemeModal(payload, isAction);
+            openThemeModal(payload, false);
         });
     });
-
-    if (actionBtn && noticeEl) {
-        actionBtn.addEventListener('click', () => {
-            showActionNotice(noticeEl, actionBtn.dataset.tier, actionBtn.dataset.name);
-        });
-    }
 
     modal.querySelectorAll('[data-close-modal]').forEach((el) => {
         el.addEventListener('click', closeModal);

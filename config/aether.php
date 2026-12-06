@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'storage_disk' => env('AETHER_THEME_STORAGE_DISK', 'local'),
+
     'brand' => [
         'name' => 'Aether',
         'product' => 'AetherCP',

@@ -54,13 +54,13 @@
                     </div>
 
                     <div class="mt-6 flex flex-col gap-2.5 border-t border-white/[0.08] pt-4 sm:flex-row">
-                        <button
+                        <a
                             id="modal-theme-action"
-                            type="button"
-                            class="flex-1 cursor-pointer rounded-lg bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+                            href="#"
+                            class="flex-1 rounded-lg bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:brightness-110"
                         >
                             Get Theme
-                        </button>
+                        </a>
                         <button
                             type="button"
                             data-close-modal

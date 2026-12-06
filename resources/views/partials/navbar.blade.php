@@ -2,7 +2,6 @@
     $brandName = $settings['brand_name'] ?? 'Aether';
     $brandSubtitle = $settings['brand_subtitle'] ?? 'AetherCP & Themes';
     $primaryCta = $settings['hero_primary_cta'] ?? 'Explore Themes';
-    $secondaryCta = $settings['hero_secondary_cta'] ?? 'Discover AetherCP';
     $docsSummary = $settings['docs_summary'] ?? '';
     $supportSummary = $settings['support_summary'] ?? '';
 @endphp
@@ -23,10 +22,10 @@
         </a>
 
         <nav class="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex" aria-label="Primary navigation">
-            <a href="#aethercp" class="transition hover:text-white">AetherCP</a>
-            <a href="#features" class="transition hover:text-white">Features</a>
-            <a href="#themes" class="transition hover:text-white">Themes</a>
-            <a href="#about" class="transition hover:text-white">About</a>
+            <a href="{{ route('home') }}#aethercp" class="transition hover:text-white">AetherCP</a>
+            <a href="{{ route('home') }}#features" class="transition hover:text-white">Features</a>
+            <a href="{{ route('themes.index') }}" class="transition hover:text-white {{ request()->routeIs('themes.*') ? 'text-white' : '' }}">Marketplace</a>
+            <a href="{{ route('home') }}#about" class="transition hover:text-white">About</a>
             <button
                 type="button"
                 data-info-modal
@@ -50,10 +49,16 @@
         </nav>
 
         <div class="hidden items-center gap-3 md:flex">
-            <a href="#aethercp" class="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white">
-                {{ $secondaryCta }}
-            </a>
-            <a href="#themes" class="rounded-lg bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 transition hover:brightness-110">
+            @auth
+                <a href="{{ route('customer.dashboard') }}" class="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white">
+                    My Account
+                </a>
+            @else
+                <a href="{{ route('login') }}" class="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white">
+                    Sign In
+                </a>
+            @endauth
+            <a href="{{ route('themes.index') }}" class="rounded-lg bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 transition hover:brightness-110">
                 {{ $primaryCta }}
             </a>
         </div>
@@ -74,10 +79,10 @@
 
     <div id="mobile-nav-menu" class="hidden border-t border-white/[0.07] bg-[#0B0D13] px-4 py-4 md:hidden">
         <div class="flex flex-col gap-3 text-sm font-medium text-slate-300">
-            <a href="#aethercp" class="rounded-md px-2 py-1.5 hover:bg-white/5 hover:text-white">AetherCP</a>
-            <a href="#features" class="rounded-md px-2 py-1.5 hover:bg-white/5 hover:text-white">Features</a>
-            <a href="#themes" class="rounded-md px-2 py-1.5 hover:bg-white/5 hover:text-white">Themes</a>
-            <a href="#about" class="rounded-md px-2 py-1.5 hover:bg-white/5 hover:text-white">About</a>
+            <a href="{{ route('home') }}#aethercp" class="rounded-md px-2 py-1.5 hover:bg-white/5 hover:text-white">AetherCP</a>
+            <a href="{{ route('home') }}#features" class="rounded-md px-2 py-1.5 hover:bg-white/5 hover:text-white">Features</a>
+            <a href="{{ route('themes.index') }}" class="rounded-md px-2 py-1.5 hover:bg-white/5 hover:text-white">Marketplace</a>
+            <a href="{{ route('home') }}#about" class="rounded-md px-2 py-1.5 hover:bg-white/5 hover:text-white">About</a>
             <button
                 type="button"
                 data-info-modal
@@ -99,10 +104,16 @@
                 Support
             </button>
             <div class="mt-2 grid grid-cols-2 gap-2 border-t border-white/[0.07] pt-3">
-                <a href="#aethercp" class="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-center text-xs font-medium text-slate-200">
-                    {{ $secondaryCta }}
-                </a>
-                <a href="#themes" class="rounded-lg bg-gradient-to-r from-violet-600 to-blue-600 px-3 py-2 text-center text-xs font-semibold text-white">
+                @auth
+                    <a href="{{ route('customer.dashboard') }}" class="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-center text-xs font-medium text-slate-200">
+                        My Account
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-center text-xs font-medium text-slate-200">
+                        Sign In
+                    </a>
+                @endauth
+                <a href="{{ route('themes.index') }}" class="rounded-lg bg-gradient-to-r from-violet-600 to-blue-600 px-3 py-2 text-center text-xs font-semibold text-white">
                     {{ $primaryCta }}
                 </a>
             </div>

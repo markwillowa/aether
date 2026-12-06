@@ -9,12 +9,14 @@ use App\Models\User;
 use App\Services\AetherContentService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use ZipArchive;
 
 class AetherContentSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->seedAdminUser();
+        $this->seedUsers();
         $this->seedSiteSettings();
         $this->seedFeatures();
         $this->seedThemes();
@@ -22,7 +24,7 @@ class AetherContentSeeder extends Seeder
         app(AetherContentService::class)->clearCache();
     }
 
-    private function seedAdminUser(): void
+    private function seedUsers(): void
     {
         User::query()->updateOrCreate(
             ['email' => 'admin@aethercp.local'],
@@ -30,6 +32,15 @@ class AetherContentSeeder extends Seeder
                 'name' => 'Aether Administrator',
                 'password' => Hash::make('AetherAdmin!2026'),
                 'is_admin' => true,
+            ]
+        );
+
+        User::query()->firstOrCreate(
+            ['email' => 'customer@aethercp.local'],
+            [
+                'name' => 'Sample Server Owner',
+                'password' => Hash::make('CustomerPass!2026'),
+                'is_admin' => false,
             ]
         );
     }
@@ -120,25 +131,143 @@ class AetherContentSeeder extends Seeder
 
     private function seedThemes(): void
     {
-        if (AetherTheme::query()->count() > 0) {
+        $marketplaceDefaults = [
+            'aether-core' => [
+                'price_cents' => 0,
+                'install_instructions' => "1. Extract the package into your AetherCP themes directory (resources/themes/aether-core).\n2. Open AetherCP Admin -> Appearance -> Themes and activate Aether Core.\n3. Configure your server rates and Discord invite inside theme.json.",
+                'update_notes' => 'v1.4.0 — Added responsive server status pill and updated Tailwind v4 layout tokens.',
+                'allowed_installations' => 1,
+            ],
+            'valhalla-minimal' => [
+                'price_cents' => 0,
+                'install_instructions' => "1. Extract into resources/themes/valhalla-minimal.\n2. Activate Valhalla Minimal in AetherCP Appearance settings.\n3. Update WoE castle schedule entries in config/woe.php.",
+                'update_notes' => 'v1.2.1 — Improved mobile WoE schedule table spacing and patch note badges.',
+                'allowed_installations' => 1,
+            ],
+            'midgard-obsidian' => [
+                'price_cents' => 4900,
+                'install_instructions' => "1. Download your licensed package from the Aether Customer Dashboard.\n2. Upload into resources/themes/midgard-obsidian and enter your AETH-* license key in AetherCP.\n3. Configure castle emblems, WoE timers, and guild ranking cache interval.",
+                'update_notes' => 'v2.1.0 — Added Episode 18.1 telemetry bar, castle status badges, and faster guild leaderboard queries.',
+                'allowed_installations' => 2,
+            ],
+            'celestial-sanctum' => [
+                'price_cents' => 6900,
+                'install_instructions' => "1. Download the Celestial Sanctum archive from your Aether Customer Dashboard.\n2. Extract into resources/themes/celestial-sanctum and bind your license key.\n3. Customize accent gradients and player/guild ranking widgets via theme.json.",
+                'update_notes' => 'v2.0.3 — Enhanced glassmorphic panel contrast and added dual ranking widget presets.',
+                'allowed_installations' => 2,
+            ],
+        ];
+
+        if (AetherTheme::query()->count() === 0) {
+            foreach (config('aether.themes', []) as $index => $theme) {
+                $slug = $theme['slug'];
+                $extra = $marketplaceDefaults[$slug] ?? [
+                    'price_cents' => $theme['tier'] === 'premium' ? 4900 : 0,
+                    'install_instructions' => 'Extract into AetherCP resources/themes/ and activate in Appearance settings.',
+                    'update_notes' => $theme['version'] . ' — Initial release.',
+                    'allowed_installations' => 1,
+                ];
+
+                $packagePath = $this->ensureStarterPackage($slug, $theme['name'], $theme['version'], $extra['install_instructions']);
+
+                AetherTheme::query()->create([
+                    'slug' => $slug,
+                    'name' => $theme['name'],
+                    'tier' => $theme['tier'],
+                    'price_label' => $theme['price'],
+                    'price_cents' => $extra['price_cents'],
+                    'currency' => 'USD',
+                    'category' => $theme['category'],
+                    'version' => $theme['version'],
+                    'aethercp_support' => $theme['aethercp_support'],
+                    'image_path' => $theme['image'],
+                    'package_disk' => 'local',
+                    'package_path' => $packagePath,
+                    'description' => $theme['description'],
+                    'install_instructions' => $extra['install_instructions'],
+                    'update_notes' => $extra['update_notes'],
+                    'allowed_installations' => $extra['allowed_installations'],
+                    'highlights' => $theme['highlights'],
+                    'sort_order' => $index + 1,
+                    'is_active' => true,
+                ]);
+            }
+
             return;
         }
 
-        foreach (config('aether.themes', []) as $index => $theme) {
-            AetherTheme::query()->create([
-                'slug' => $theme['slug'],
-                'name' => $theme['name'],
-                'tier' => $theme['tier'],
-                'price_label' => $theme['price'],
-                'category' => $theme['category'],
-                'version' => $theme['version'],
-                'aethercp_support' => $theme['aethercp_support'],
-                'image_path' => $theme['image'],
-                'description' => $theme['description'],
-                'highlights' => $theme['highlights'],
-                'sort_order' => $index + 1,
-                'is_active' => true,
-            ]);
+        // Backfill newly added marketplace columns on existing seeded rows
+        foreach (AetherTheme::query()->get() as $existing) {
+            $extra = $marketplaceDefaults[$existing->slug] ?? null;
+            $updates = [];
+
+            if ($existing->tier === 'premium' && $existing->price_cents === 0) {
+                $numeric = (int) preg_replace('/[^0-9]/', '', (string) $existing->price_label);
+                $updates['price_cents'] = $extra['price_cents'] ?? ($numeric > 0 ? $numeric * 100 : 4900);
+            }
+
+            if (empty($existing->install_instructions)) {
+                $updates['install_instructions'] = $extra['install_instructions']
+                    ?? 'Extract into your AetherCP themes directory and activate from Appearance settings.';
+            }
+
+            if (empty($existing->update_notes)) {
+                $updates['update_notes'] = $extra['update_notes'] ?? ($existing->version . ' — Latest stable package.');
+            }
+
+            if (empty($existing->package_path)) {
+                $updates['package_disk'] = 'local';
+                $updates['package_path'] = $this->ensureStarterPackage(
+                    $existing->slug,
+                    $existing->name,
+                    $existing->version,
+                    $updates['install_instructions'] ?? $existing->install_instructions
+                );
+            }
+
+            if ($extra !== null && $existing->allowed_installations === 1) {
+                $updates['allowed_installations'] = $extra['allowed_installations'];
+            }
+
+            if ($updates !== []) {
+                $existing->update($updates);
+            }
         }
+    }
+
+    private function ensureStarterPackage(string $slug, string $name, string $version, string $instructions): string
+    {
+        $relativePath = "themes/packages/{$slug}-{$version}.zip";
+        $disk = Storage::disk('local');
+
+        if ($disk->exists($relativePath)) {
+            return $relativePath;
+        }
+
+        $fullPath = $disk->path($relativePath);
+        $dir = dirname($fullPath);
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        if (class_exists(ZipArchive::class)) {
+            $zip = new ZipArchive();
+            if ($zip->open($fullPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+                $zip->addFromString('README.txt', "{$name} ({$version})\n\nInstallation:\n{$instructions}\n");
+                $zip->addFromString('theme.json', json_encode([
+                    'name' => $name,
+                    'slug' => $slug,
+                    'version' => $version,
+                    'provider' => 'Aether',
+                ], JSON_PRETTY_PRINT));
+                $zip->close();
+
+                return $relativePath;
+            }
+        }
+
+        $disk->put($relativePath, "Aether Theme Package: {$name} ({$version})\n{$instructions}\n");
+
+        return $relativePath;
     }
 }
